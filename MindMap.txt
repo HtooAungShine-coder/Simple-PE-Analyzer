@@ -1,0 +1,75 @@
+================================================================================
+PE-GUARD LOGIC FLOW & BEGINNER-FRIENDLY CODE STRUCTURAL MIND MAP
+================================================================================
+
+This mind map outlines how a binary moves through your C++ program from start 
+to finish. Each block breaks down the logic into simple terms for beginners.
+
+[START: User Interface]
+   │
+   ▼
+[Step 1: CleanFilePath()]
+   ├── Purpose: Fixes paths if you "drag and drop" a file into the terminal screen.
+   └── Beginner Logic: If the string starts or ends with a double quote ("), 
+       it cuts those symbols away. This yields a clean path string like C:\target.exe.
+   │
+   ▼
+[Step 2: RFTB() - Read File To Buffer]
+   ├── Purpose: Safely brings the binary off your hard drive and places it into RAM.
+   ├── Beginner Logic:
+   │   ├── Opens the file as raw binary bits.
+   │   ├── Goes to the very end of the file to measure exactly how big it is.
+   │   ├── If it is smaller than a basic DOS header, it crashes safely with an error.
+   │   └── Allocates a safe array container (std::vector<char>) matching that size 
+   │       and reads the whole file directly into your computer's active memory.
+   │
+   ▼
+[Step 3: ValidatePE()]
+   ├── Purpose: Inspects the layout structure to make sure it is a real Windows binary.
+   ├── Beginner Logic:
+   │   ├── Maps the buffer into a DOS header layout. Looks at the first two letters. 
+   │   │   If they aren't 'MZ' (Mark Zbikowski's initials), it rejects the file immediately.
+   │   ├── Reads a hidden offset marker (`e_lfanew`) that points to the main NT Headers.
+   │   └── Looks at that new position. If it doesn't see the letters 'PE\0\0', 
+   │       it halts and flags the file as corrupted or fake.
+   │
+   ▼
+[Step 4: PrintFileHeader()]
+   ├── Purpose: Prints core metadata facts about the binary layout.
+   ├── Beginner Logic:
+   │   ├── Decodes a machine code flag to tell you if this file was built to run 
+   │   │   on a 64-bit machine (x64) or a 32-bit machine (x86).
+   │   ├── Tells you how many distinct sections (compartments of code/data) exist.
+   │   └── Looks at system characteristics to see if this is an application (.exe) 
+   │       or a shared helper library (.dll).
+   │
+   ▼
+[Step 5: User Prompt Intermission]
+   └── Beginner Logic: Ask user (Y/N) if they want to evaluate potential risks.
+       If Yes -> Moves forward into the deep behavioral heuristic analyzer.
+   │
+   ▼
+[Step 6: RiskAnalyzer()]
+   ├── Purpose: Flags weird blueprints often used by malware, packers, or bad code.
+   ├── Beginner Logic: Starts a score counter at 0. Runs checks to add penalty points:
+   │   ├── Section Count Audit: If sections < 3 or > 8 (+10 points). Malware loves 
+   │   │   strange section counts due to hidden code pockets.
+   │   ├── Exploit Mitigation Audit:
+   │   │   ├── Checks for ASLR (Randomized memory positions). If missing: (+15 points).
+   │   │   └── Checks for DEP/NX (Prevents data fields from executing code). If missing: (+15 points).
+   │   ├── Section Analysis Loop: Sweeps through every single section compartment:
+   │   │   ├── Rule A (RWX Check): If a section is marked as both WRITABLE and 
+   │   │   │   EXECUTABLE (+40 points). This is a critical security vulnerability 
+   │   │   │   because regular apps never require a block to write and run code at once.
+   │   │   ├── Rule B (Size Mismatch): If a section takes up massive virtual space 
+   │   │   │   but holds 0 actual raw disk space (+25 points). Indicates a packer payload.
+   │   │   └── Rule C (Packer Scan): Looks at the structural text names. If the string 
+   │   │       contains the word "UPX", it explicitly flags compression (+30 points).
+   │   └── Cap & Summary: Clips the max possible penalty at 100 points, sorts it into 
+   │       LOW, MEDIUM, or HIGH risk categories, and dumps the exact warning triggers.
+   │
+   ▼
+[END: Main Terminal Graceful Exit]
+   └── Beginner Logic: Flushes remaining console pipelines and forces the window 
+       to wait for an enter key press so the program window doesn't instantly close.
+================================================================================
